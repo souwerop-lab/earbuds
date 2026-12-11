@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fugue One: AI translation earbuds, preorder</title>
+<meta name="description" content="Fugue One translates a live conversation in your ear. Translation earbuds: first words in 0.6 s online, 60+ language pairs. Demo project.">
+<link rel="canonical" href="https://souwerop-lab.github.io/earbuds/">
+<meta property="og:url" content="https://souwerop-lab.github.io/earbuds/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fugue One: translation earbuds, preorder">
+<meta property="og:description" content="Hear a live conversation in your own language. First words in 0.6 s online, 60+ pairs. Demo project, fictional company.">
+<meta property="og:image" content="https://souwerop-lab.github.io/earbuds/assets/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://souwerop-lab.github.io/earbuds/assets/og.jpg">
+<link rel="preload" href="assets/fonts/funnel-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/funnel-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css?v=42">
+<script type="importmap">{"imports":{"three":"./assets/vendor/three/three.module.min.js","three/addons/":"./assets/vendor/three/addons/"}}</script>
+<script>
+/* Short boot screen: the first-screen earbud model starts downloading right away (not after the page load),
+   the pink line fills with the real download progress, and the screen leaves once the 3D frame is drawn.
+   No boot screen with reduced motion, ?static, no WebGL, or a link to a section further down. */
+(function () {
+  var d = document.documentElement, B;
+  try {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]static\b/.test(location.search) || location.hash.length > 1) return;
+    var c = document.createElement('canvas'), gl = c.getContext('webgl2') || c.getContext('webgl');
+    if (!gl) return;
+    var lose = gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+  } catch (e) { return; }
+  var small = matchMedia('(max-width: 820px), (pointer: coarse)').matches;
+  var seen = false; try { seen = sessionStorage.getItem('fugue-boot') === '1'; sessionStorage.setItem('fugue-boot', '1'); } catch (e) {}
+  B = window.__boot = { url: 'assets/model/earbud-v3' + (small ? '-m' : '') + '.glb', p: 0, t0: performance.now(), min: seen ? 0 : 700, max: 30000, shown: 0, ready: false, gone: false };
+  d.classList.add('is-boot');
+  B.buf = fetch(B.url).then(function (r) {
+    if (!r.ok) throw new Error(r.status);
+    var n = +r.headers.get('content-length') || 0;
+    if (!n || !r.body || !r.body.getReader) return r.arrayBuffer().then(function (a) { B.p = 1; return a; });
+    var rd = r.body.getReader(), got = 0, parts = [];
+    return (function pump() {
+      return rd.read().then(function (x) {
+        if (x.done) { var o = new Uint8Array(got), k = 0; parts.forEach(function (p) { o.set(p, k); k += p.length; }); B.p = 1; return o.buffer; }
+        parts.push(x.value); got += x.value.length; B.p = Math.min(1, got / n); return pump();
+      });
+    })();
+  });
+  B.buf.catch(function () { B.finish(); });
+  // the wordmark waits for its font (preloaded), so it does not jump from a fallback face
+  var font = function () { d.classList.add('boot-font'); };
+  if (document.fonts && document.fonts.load) { document.fonts.load('500 34px "Funnel Display"').then(font, font); setTimeout(font, 900); } else font();
+  // the page calls __boot.finish() when the first 3D frame with the model is drawn (or 3D is not possible)
+  B.finish = function () { B.ready = true; };
+  function leave() {
+    if (B.gone) return; B.gone = true; B.endAt = performance.now();
+    // very slow network: the model never arrived, show the still picture instead of an empty first screen
+    if (!B.ready) { var sh = document.querySelector('.show'); if (sh) sh.classList.add('show--nogl', 'show--flat'); }
+    d.classList.remove('is-boot'); d.classList.add('boot-out'); window.__bootDone = true;
+    setTimeout(function () { d.classList.remove('boot-out'); var el = document.querySelector('.boot'); if (el) el.remove(); }, 700);
+  }
+  var line;
+  (function tick() {
+    if (B.gone) return;
+    var t = performance.now() - B.t0;
+    if (!line) line = document.querySelector('.boot__line i');
+    // bytes are ~90% of the line, the drawn frame the last 10%; a slow creep keeps it moving before the first bytes
+    // once the frame is drawn the line runs to the end in a fixed 0.25 s, whatever the frame rate
+    if (B.ready && !B.readyAt) { B.readyAt = performance.now(); B.from = B.shown; }
+    var k = B.ready ? Math.min(1, (performance.now() - B.readyAt) / 250) : 0;
+    if (B.ready) B.shown = B.from + (1 - B.from) * (1 - Math.pow(1 - k, 3));
+    else B.shown += (Math.max(Math.min(0.9, B.p * 0.9), Math.min(0.12, t / 4000)) - B.shown) * 0.1;
+    if (line) line.style.transform = 'scaleX(' + B.shown.toFixed(4) + ')';
+    if ((k >= 1 && t >= B.min) || t > B.max) return leave();
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+</head>
+<body>
+<div class="boot" aria-hidden="true"><div class="boot__in"><span class="boot__word">fugue</span><span class="boot__line"><i></i></span></div></div>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="logo" href="./" aria-label="fugue, home">fugue</a>
+  <nav class="links" aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#languages">Languages</a>
+    <a href="#specs">Specs</a>
+  </nav>
+  <a class="pill pill--sm" href="#reserve">Reserve</a>
+</header>
+
+<main id="main">
+  <!-- B1: 3D show, camera moves with scroll (assets/show.js) -->
+  <section class="show" aria-labelledby="hero-title">
+    <script>try{var c=document.createElement("canvas");if(!(c.getContext("webgl2")||c.getContext("webgl")))document.querySelector(".show").classList.add("show--flat","show--nogl")}catch(e){document.querySelector(".show").classList.add("show--flat","show--nogl")}</script>
+    <div class="show__stage">
+      <canvas class="show__gl" data-glb="assets/model/earbud-v3.glb" aria-label="Fugue One earbud in 3D: a matte graphite earbud with a flat outer plate that sticks out at the front."></canvas>
+      <img class="show__fallback" src="assets/hero-bud.webp" srcset="assets/hero-bud-m.webp 800w, assets/hero-bud.webp 1536w" sizes="(max-width: 899px) 86vw, 640px" alt="Fugue One earbud" width="1536" height="1024" fetchpriority="high" decoding="async">
+      <div class="show__floor" aria-hidden="true"></div>
+
+      <div class="show__hero" data-in="-1" data-out="0.06">
+        <h1 id="hero-title">Hear them in your own language.</h1>
+        <p class="sub">Translation earbuds · <b>0.6&nbsp;s</b> online · 60+ pairs</p>
+        <a class="pill" href="#reserve">Reserve a pair · $229</a>
+      </div>
+
+      <div class="show__note show__note--r" data-in="0.2" data-out="0.4">
+        <p class="kicker">A row of mics forward</p>
+        <p class="show__text"><span>The front edge points at the person you face.</span> <span>Its row of microphones hears their voice,</span> <span>not the street behind you.</span></p>
+      </div>
+      <div class="show__note show__note--l" data-in="0.45" data-out="0.64">
+        <p class="kicker">Light guide</p>
+        <p class="show__text"><span>A light under the plate glows</span> <span>while it translates,</span> <span>so the other person knows</span> <span>you are listening.</span></p>
+      </div>
+      <div class="show__specs" data-in="0.69" data-out="0.89">
+        <p class="kicker show__specs-label">Built for a day abroad</p>
+        <dl>
+          <div><dt>0.6 s</dt><dd>to the first translated word, online</dd></div>
+          <div><dt>5.2 g</dt><dd>per earbud</dd></div>
+          <div><dt>24 h</dt><dd>of translation with the case</dd></div>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- B2: how a conversation sounds (pinned; typography + wave + the 3D earbud, driven by scroll; assets/talk.js) -->
+  <section class="talk" id="how" aria-labelledby="talk-title">
+    <div class="talk__stage">
+      <canvas class="talk__gl" aria-hidden="true"></canvas>
+      <canvas class="talk__wave" aria-hidden="true"></canvas>
+      <h2 id="talk-title" class="talk__title">How a conversation sounds</h2>
+      <p class="tk tk--top" aria-hidden="true"></p>
+      <p class="tk tk--bot" aria-hidden="true"></p>
+      <p class="tk-lag" aria-hidden="true"></p>
+      <ol class="subs" aria-label="Example conversation">
+        <li class="sub-line"><span class="orig" lang="ja">この道をまっすぐ行って、</span><span class="tr">Go straight down this street,</span></li>
+        <li class="sub-line"><span class="orig" lang="ja">二つ目の角を右です。</span><span class="tr">then right at the second corner.</span></li>
+        <li class="sub-line sub-line--you"><span class="orig">You: Thank you. Is it far?</span><span class="tr" lang="ja">ありがとう。遠いですか？</span></li>
+      </ol>
+      <div class="tk-prog" aria-hidden="true"><i></i><i></i><i></i></div>
+      <p class="talk__note">Translation follows the speaker by about a beat. You hear it while they are still finishing.</p>
+    </div>
+  </section>
+
+  <!-- B4: pick yours -->
+  <section class="pick light" id="specs" aria-labelledby="pick-title">
+    <div class="pick__img">
+      <canvas class="pick__gl" tabindex="0" aria-label="Fugue One charging case and two earbuds in 3D. Drag sideways or use the arrow keys to turn it."></canvas>
+      <span class="pick__shadow" aria-hidden="true"></span>
+      <button class="pick__lid" id="pick-lid" type="button" aria-pressed="false">Open the case</button>
+      <img id="pick-photo" src="assets/product-graphite.webp" srcset="assets/product-graphite-m.webp 800w, assets/product-graphite.webp 1400w" sizes="(max-width: 899px) 100vw, 60vw" alt="Fugue One in Graphite: two earbuds above the charging case with its cover slid open." width="1400" height="933" loading="lazy"></div>
+    <div class="pick__side">
+      <h2 id="pick-title">Pick yours</h2>
+      <div class="swatches" role="radiogroup" aria-label="Colour">
+        <button role="radio" aria-checked="true" data-c="graphite" style="--sw:#23262B">Graphite</button>
+        <button role="radio" aria-checked="false" data-c="chalk" style="--sw:#E2E0DA">Chalk</button>
+        <button role="radio" aria-checked="false" data-c="glacier" style="--sw:#B9C6D0">Glacier</button>
+        <button role="radio" aria-checked="false" data-c="pink" style="--sw:#FF4D8D">Reply pink</button>
+      </div>
+      <p class="spec">5.2 g per earbud · 6 h of translation, 24 h with the case · 3 tip sizes</p>
+      <a class="pill pill--dark" href="#reserve" data-cta>Reserve with $29 deposit</a>
+      <p class="pay-line">$229 total: $29 now, $200 in March 2027.</p>
+      <p class="fineprint">Ships worldwide from March 2027. Duties and taxes are shown in the payment link. Returns accepted for 30 days after delivery; the $29 deposit is refundable until shipping.</p>
+    </div>
+  </section>
+
+  <!-- early listeners (examples) -->
+  <section class="quotes" aria-labelledby="quotes-title">
+    <h2 id="quotes-title">Early listeners</h2>
+    <p class="quotes__note">Example quotes for this demo. No real customers yet.</p>
+    <ul class="quotes__list">
+      <li><p>“I stopped holding my phone out like a menu.”</p><small>Example: traveller, Lisbon</small></li>
+      <li><p>“The pink light tells the other person I am listening.”</p><small>Example: buyer, Ho Chi Minh City</small></li>
+      <li><p>“It missed one slang word in a whole afternoon.”</p><small>Example: tester, Osaka</small></li>
+    </ul>
+  </section>
+
+  <!-- B5: works where you are -->
+  <section class="where" id="languages" aria-labelledby="where-title">
+    <div class="wrap where__head">
+      <h2 id="where-title">Works where you are</h2>
+      <label class="plane"><input type="checkbox" id="plane"><span class="plane__knob" aria-hidden="true"></span>Airplane mode</label>
+    </div>
+    <p class="wrap where__state" aria-live="polite"><b>60+ pairs online.</b> First word in 0.6 s online. Switch on Airplane mode to see the 12 pairs that work offline.</p>
+    <ul class="wrap langs" aria-label="Languages paired with English">
+      <li class="off">Japanese</li><li class="off">Spanish</li><li class="off">French</li><li class="off">German</li><li class="off">Italian</li><li class="off">Portuguese</li><li class="off">Mandarin</li><li class="off">Korean</li><li class="off">Vietnamese</li><li class="off">Thai</li><li class="off">Turkish</li><li class="off">Arabic</li>
+      <li>Polish</li><li>Dutch</li><li>Greek</li><li>Czech</li><li>Swedish</li><li>Hindi</li><li>Indonesian</li><li>Malay</li><li>Tagalog</li><li>Hebrew</li><li>Ukrainian</li><li>Romanian</li><li>Hungarian</li><li>Finnish</li><li>Danish</li><li>Norwegian</li><li>Bengali</li><li>Tamil</li><li>Urdu</li><li>Swahili</li><li>Cantonese</li><li>Persian</li><li>and 26 more pairs</li>
+    </ul>
+    <p class="wrap where__privacy">Offline pairs never leave your phone or case. Online audio goes to our servers for translation and is deleted right after (demo).</p>
+  </section>
+
+  <!-- B6: inside (pinned exploded view, assets/inside.js; the old still image stays as the no-JS fallback) -->
+  <section class="inside" id="inside" aria-labelledby="inside-title">
+    <div class="inside__stage">
+      <h2 id="inside-title" class="inside__title wrap">Inside</h2>
+      <div class="ix" aria-hidden="true">
+        <img class="ix__p" data-k="shell" src="assets/inside/shell.webp?v=3" alt="" width="835" height="608">
+        <img class="ix__p" data-k="board" src="assets/inside/board.webp?v=3" alt="" width="845" height="327">
+        <img class="ix__p" data-k="guide" src="assets/inside/guide.webp?v=3" alt="" width="748" height="287">
+        <img class="ix__p" data-k="plate" src="assets/inside/plate.webp?v=3" alt="" width="839" height="298">
+        <img class="ix__p" data-k="tip" src="assets/inside/tip.webp?v=3" alt="" width="295" height="309">
+        <svg class="ix__lines"></svg>
+        <p class="ix__tag" data-k="plate">The mic row faces the other person</p>
+        <p class="ix__tag" data-k="guide">Light guide glows while it translates</p>
+        <p class="ix__tag" data-k="board">On-device AI speech model for 12 offline pairs</p>
+        <p class="ix__tag" data-k="tip">3 tip sizes in the box</p>
+      </div>
+      <p class="sr-only">Fugue One earbud taken apart: ear tip, shell, board with battery, light guide, outer plate with a row of microphones. The mic row faces the other person. The light guide glows while it translates. An on-device AI speech model runs 12 offline pairs. Three tip sizes are in the box.</p>
+    </div>
+    <figure class="inside__fig">
+      <img src="assets/inside-exploded.webp" srcset="assets/inside-exploded-m.webp 900w, assets/inside-exploded.webp 1672w" sizes="100vw" alt="Fugue One earbud taken apart: ear tip, shell, board with battery, light guide, outer plate with a row of microphones." width="1672" height="941" loading="lazy">
+      <figcaption class="tag" style="--x:84%;--y:34%">The mic row faces the other person</figcaption>
+      <figcaption class="tag" style="--x:44%;--y:26%">Light guide glows while it translates</figcaption>
+      <figcaption class="tag" style="--x:73%;--y:48%">On-device AI speech model for 12 offline pairs</figcaption>
+      <figcaption class="tag" style="--x:20%;--y:93%">3 tip sizes in the box</figcaption>
+    </figure>
+  </section>
+
+  <!-- B7: versus -->
+  <section class="vs light" aria-labelledby="vs-title">
+    <div class="wrap">
+      <h2 id="vs-title">How it compares</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col"></th><th scope="col">Any phone</th><th scope="col">Offline</th><th scope="col">Shows the delay</th><th scope="col">Speaks your reply</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Phone app with any earbuds</th><td data-l="Any phone">Yes</td><td data-l="Offline">Some pairs</td><td data-l="Shows the delay">No</td><td data-l="Speaks your reply">Phone speaker</td></tr>
+            <tr><th scope="row">Earbuds tied to one phone brand</th><td data-l="Any phone">No</td><td data-l="Offline">Some pairs</td><td data-l="Shows the delay">No</td><td data-l="Speaks your reply">Phone speaker</td></tr>
+            <tr><th scope="row">Translator-only earbuds</th><td data-l="Any phone">Yes</td><td data-l="Offline">Paid packs</td><td data-l="Shows the delay">No</td><td data-l="Speaks your reply">Phone speaker</td></tr>
+            <tr class="us"><th scope="row">Fugue One</th><td data-l="Any phone">Yes</td><td data-l="Offline">12 pairs</td><td data-l="Shows the delay">Every conversation</td><td data-l="Speaks your reply">Case speaker</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="vs__lead">The difference you notice: you look at the person, not at a phone screen.</p>
+      <p class="weaker"><b>Where we are weaker.</b> Phone apps know more languages. Earbuds made for one phone connect more deeply with it. Budget translator earbuds cost less.</p>
+    </div>
+  </section>
+
+  <!-- B3: where you will use it -->
+  <section class="use" aria-labelledby="use-title">
+    <h2 id="use-title" class="wrap">Where you will use it</h2>
+    <article class="use__row">
+      <img src="assets/scene-pharmacy.webp" srcset="assets/scene-pharmacy-m.webp 800w, assets/scene-pharmacy.webp 1400w" sizes="(max-width: 899px) 100vw, 58vw" alt="A pharmacist in Lisbon explains a dose to a traveler wearing a Fugue One earbud." width="1536" height="1024" loading="lazy">
+      <div class="use__text">
+        <h3>On a trip</h3>
+        <p class="pair"><span class="orig" lang="pt">Tome dois por dia, depois de comer.</span><span class="tr">Take two a day, after meals.</span></p>
+        <p class="note-line">Portuguese and English work offline, so a pharmacy with no signal is fine.</p>
+      </div>
+    </article>
+    <article class="use__row use__row--flip">
+      <img src="assets/scene-factory.webp" srcset="assets/scene-factory-m.webp 800w, assets/scene-factory.webp 1400w" sizes="(max-width: 899px) 100vw, 58vw" alt="A production manager in a Vietnamese garment factory shows a seam to a buyer wearing a Fugue One earbud." width="1536" height="1024" loading="lazy">
+      <div class="use__text">
+        <h3>At work</h3>
+        <p class="pair"><span class="orig" lang="vi">Đường may này cần dày hơn một chút.</span><span class="tr">This seam needs to be a little thicker.</span></p>
+        <p class="note-line">Your answer comes out of the case speaker, so the other side doesn’t need earbuds.</p>
+      </div>
+    </article>
+  </section>
+
+  <!-- B8: preorder -->
+  <section class="reserve light" id="reserve" aria-labelledby="reserve-title">
+    <div class="wrap reserve__grid">
+      <div>
+        <h2 id="reserve-title">Preorder for $29 today</h2>
+        <ol class="steps">
+          <li><b>$29 today.</b> Refund any time before shipping.</li>
+          <li><b>Production.</b> We email you once a month.</li>
+          <li><b>$200 in March 2027.</b> Your pair ships the same week.</li>
+        </ol>
+        <p class="box">In the box: two earbuds, Case Speaker, 3 tip sizes, USB-C cable. 1-year warranty.</p>
+      </div>
+      <form class="form" novalidate>
+        <label for="email">E-mail</label>
+        <input id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <p class="err" id="email-err" role="alert"></p>
+        <button class="pill pill--dark" type="submit">Reserve with $29 deposit</button>
+        <p class="demo-note"><span id="form-colour">Graphite</span> · $229 total. No card now: payment link by e-mail.</p>
+        <p class="ok" role="status" hidden>Reserved: <span id="ok-colour">Graphite</span>, order FG-0001 (demo). A payment link for the $29 deposit is on its way to your e-mail. To cancel, reply to it.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- B9: FAQ -->
+  <section class="faq" aria-labelledby="faq-title">
+    <div class="wrap">
+      <h2 id="faq-title">Questions</h2>
+      <details><summary>Where does my speech go?</summary><p>In the 12 offline pairs it stays on your phone or case. Online, audio goes to our servers for translation and is deleted right after.</p></details>
+      <details><summary>Does it work with iPhone and Android?</summary><p>Yes, the same way on both. Pairing takes one tap in the Fugue app.</p></details>
+      <details><summary>What if it gets a word wrong?</summary><p>Sometimes it misses a name or a slang word. It shows the original line in the app, so you can check.</p></details>
+      <details><summary>How noisy can it be?</summary><p>The microphones point at the person you are facing. A street market is fine; a concert is not.</p></details>
+      <details><summary>Can I use them as normal earbuds?</summary><p>Yes, for music and calls. Translation starts with a double tap on the outer plate.</p></details>
+      <details><summary>When will I get my pair?</summary><p>March 2027. You can cancel and get the $29 back until then.</p></details>
+    </div>
+  </section>
+  
+
+</main>
+
+<footer class="foot">
+  <div class="foot__mark" aria-hidden="true"><i></i><b></b></div>
+  <p class="foot__line">One beat behind.</p>
+  <nav class="foot__nav" aria-label="Footer"><a href="#how">How it works</a><a href="#languages">Languages</a><a href="#specs">Specs</a><a href="#reserve">Reserve</a></nav>
+  <p class="foot__small"><a href="mailto:hello@fugue-one.example">hello@fugue-one.example</a> · <a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a></p>
+  <p class="foot__small">fugue · Demo project, fictional company.</p>
+</footer>
+<div class="stickybar" aria-hidden="true"><a class="pill" href="#reserve" tabindex="-1">Reserve · $29 deposit</a></div>
+<script src="assets/page.js?v=12" defer></script>
+<script type="module" src="assets/talk.js?v=15"></script>
+<script type="module" src="assets/show.js?v=24"></script>
+<script type="module" src="assets/pick.js?v=11"></script>
+<script type="module" src="assets/inside.js?v=31"></script>
+</body>
+</html>
